@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MDT</title>
+<style>
+:root{--bg:#0b0d12;--panel:#141821;--panel2:#1b202b;--line:#292f3b;--red:#287bff;--muted:#9aa3b2;--white:#f4f5f7}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font-family:Tahoma,Arial,sans-serif}
+header{height:72px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 28px;background:#10131a;position:sticky;top:0;z-index:2}
+.logo{font-size:25px;font-weight:900;letter-spacing:2px}.logo span{color:var(--red)}.status{color:#aeb6c4;font-size:13px}.layout{display:flex;min-height:calc(100vh - 72px)}
+aside{width:230px;background:#10131a;border-left:1px solid var(--line);padding:22px 14px}
+.nav{width:100%;border:0;background:transparent;color:#aeb6c4;text-align:right;padding:14px;border-radius:10px;margin:4px 0;font-size:15px;cursor:pointer}
+.nav.active,.nav:hover{background:#142746;color:white;border-right:3px solid var(--red)}
+main{padding:28px;flex:1;max-width:1400px;margin:auto;width:100%}
+h1{font-size:25px;margin:0 0 7px}.sub{color:var(--muted);margin-bottom:24px;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(130px,1fr));gap:14px;margin-bottom:22px}
+.stat,.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.stat small{color:var(--muted)}.num{font-size:28px;font-weight:bold;margin-top:9px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+input,select{background:#0e1118;border:1px solid var(--line);color:white;border-radius:9px;padding:12px;font:inherit;min-width:150px;outline:none}
+input:focus,select:focus{border-color:var(--red)}.search{flex:1;min-width:220px}
+button.action{background:var(--red);color:white;border:0;border-radius:9px;padding:11px 16px;font-weight:bold;cursor:pointer}
+button.ghost{background:#252b36;color:#eee;border:1px solid var(--line);border-radius:9px;padding:10px 14px;cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:14px 10px;text-align:right;border-bottom:1px solid var(--line)}th{color:#aeb6c4;font-weight:normal}
+.empty{text-align:center;color:var(--muted);padding:35px}
+.section{display:none}.section.active{display:block}
+.modal{display:none;position:fixed;inset:0;background:#000b;z-index:5;align-items:center;justify-content:center;padding:15px}.modal.show{display:flex}
+.dialog{width:min(480px,100%);background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:22px}
+.dialog h2{margin:0 0 16px}.fields{display:grid;gap:11px}.fields input,.fields select{width:100%}.dialogfoot{display:flex;gap:9px;margin-top:16px}
+.pill{background:#142746;color:#8dbaff;padding:5px 9px;border-radius:20px;font-size:12px}
+@media(max-width:700px){.layout{display:block}aside{width:100%;display:flex;overflow:auto;padding:8px}.nav{white-space:nowrap;width:auto}.stats{grid-template-columns:1fr}main{padding:18px}header{padding:0 16px}}
+</style></head>
+<body>
+<header><div class="logo">M<span>D</span>T</div><div class="status">نظام إدارة السجلات • متصل</div></header>
+<div class="layout">
+<aside>
+<button class="nav active" data-tab="home">▦　الرئيسية</button>
+<button class="nav" data-tab="citizens">♙　المواطنين</button>
+<button class="nav" data-tab="soldiers">★　العساكر</button>
+<button class="nav" data-tab="violations">▤　المخالفات</button>
+<button class="nav" data-tab="ranks">≡　الرتب</button>
+</aside>
+<main>
+<section id="home" class="section active"><h1>لوحة التحكم</h1><div class="sub">نظرة عامة على بيانات النظام</div>
+<div class="stats"><div class="stat"><small>عدد المواطنين</small><div class="num" id="sc">0</div></div><div class="stat"><small>عدد العساكر</small><div class="num" id="ss">0</div></div><div class="stat"><small>عدد المخالفات</small><div class="num" id="sv">0</div></div></div>
+<div class="panel"><h3>مرحباً بك في MDT</h3><p class="sub">اختر القسم من القائمة لإدارة المواطنين والعساكر والمخالفات والرتب.</p><span class="pill">نسخة تجريبية محلية</span></div></section>
+<section id="citizens" class="section"><h1>المواطنين</h1><div class="sub">إضافة المواطنين والبحث في سجلاتهم</div><div class="toolbar"><input class="search" id="citSearch" placeholder="ابحث بالاسم أو الهوية أو الهاتف..."><button class="action" onclick="openModal('citizens')">+ إضافة مواطن</button></div><div class="panel"><table><thead><tr><th>الاسم</th><th>رقم الهوية</th><th>رقم الهاتف</th><th>الإجراء</th></tr></thead><tbody id="citRows"></tbody></table></div></section>
+<section id="soldiers" class="section"><h1>العساكر</h1><div class="sub">إدارة بيانات العساكر وتعيين الرتب</div><div class="toolbar"><input class="search" id="solSearch" placeholder="ابحث عن عسكري..."><button class="action" onclick="openModal('soldiers')">+ إضافة عسكري</button></div><div class="panel"><table><thead><tr><th>الاسم</th><th>الرقم العسكري</th><th>الرتبة</th><th>الإجراء</th></tr></thead><tbody id="solRows"></tbody></table></div></section>
+<section id="violations" class="section"><h1>المخالفات</h1><div class="sub">تسجيل المخالفات وربطها بالمواطنين</div><div class="toolbar"><input class="search" id="vioSearch" placeholder="ابحث باسم المواطن أو نوع المخالفة..."><button class="action" onclick="openModal('violations')">+ تسجيل مخالفة</button></div><div class="panel"><table><thead><tr><th>المواطن</th><th>نوع المخالفة</th><th>المبلغ</th><th>التاريخ</th><th>الإجراء</th></tr></thead><tbody id="vioRows"></tbody></table></div></section>
+<section id="ranks" class="section"><h1>الرتب</h1><div class="sub">أضف الرتب التي تستخدمها في مدينتك، وتظهر عند إضافة أو تعديل العسكري</div><div class="toolbar"><input id="rankInput" placeholder="اكتب اسم الرتبة"><button class="action" onclick="addRank()">+ إضافة رتبة</button></div><div class="panel"><table><thead><tr><th>اسم الرتبة</th><th>الإجراء</th></tr></thead><tbody id="rankRows"></tbody></table></div></section>
+</main></div>
+<div class="modal" id="modal"><div class="dialog"><h2 id="modalTitle">إضافة</h2><div class="fields" id="modalFields"></div><div class="dialogfoot"><button class="action" onclick="saveRecord()">حفظ</button><button class="ghost" onclick="closeModal()">إلغاء</button></div></div></div>
+<script>
+const defaults=['مستجد','جندي','جندي أول','عريف','رقيب','رقيب أول','مساعد','مساعد أول','ملازم','ملازم أول','نقيب','رائد','مقدم','عقيد','عميد','لواء','فريق','فريق أول'];
+let db=JSON.parse(localStorage.getItem('mdt_db')||'null')||{citizens:[],soldiers:[],violations:[],ranks:defaults};
+let currentType='',editIndex=-1;
+const $=id=>document.getElementById(id);
+function persist(){localStorage.setItem('mdt_db',JSON.stringify(db));render()}
+function tab(name){document.querySelectorAll('.section').forEach(x=>x.classList.remove('active'));$(name).classList.add('active');document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('active',x.dataset.tab===name))}
+document.querySelectorAll('.nav').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+function openModal(type,index=-1){currentType=type;editIndex=index;let item=index>=0?db[type][index]:{};let fields=[];
+if(type==='citizens')fields=[['name','اسم المواطن','text'],['id','رقم الهوية','text'],['phone','رقم الهاتف','text']];
+if(type==='soldiers')fields=[['name','اسم العسكري','text'],['number','الرقم العسكري','text'],['rank','الرتبة','select']];
+if(type==='violations')fields=[['citizen','اسم المواطن','text'],['kind','نوع المخالفة','text'],['amount','قيمة المخالفة','number']];
+$('modalTitle').textContent=(index>=0?'تعديل ':'إضافة ')+({citizens:'مواطن',soldiers:'عسكري',violations:'مخالفة'}[type]);
+$('modalFields').innerHTML=fields.map(([k,label,t])=>t==='select'?`<label>${label}</label><select id="f_${k}">${db.ranks.map(r=>`<option ${item[k]===r?'selected':''}>${esc(r)}</option>`).join('')}</select>`:`<input id="f_${k}" type="${t}" placeholder="${label}" value="${esc(item[k]||'')}">`).join('');
+$('modal').classList.add('show')}
+function closeModal(){$('modal').classList.remove('show')}
+function saveRecord(){let keys={citizens:['name','id','phone'],soldiers:['name','number','rank'],violations:['citizen','kind','amount']}[currentType];let obj={};keys.forEach(k=>obj[k]=$('f_'+k).value.trim());if(keys.some(k=>!obj[k]))return alert('عبّئ جميع الخانات');if(currentType==='violations')obj.date=new Date().toLocaleDateString('ar-AE');if(editIndex>=0)db[currentType][editIndex]=obj;else db[currentType].push(obj);closeModal();persist()}
+function del(type,i){if(confirm('متأكد من الحذف؟')){db[type].splice(i,1);persist()}}
+function edit(type,i){openModal(type,i)}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){ $('sc').textContent=db.citizens.length;$('ss').textContent=db.soldiers.length;$('sv').textContent=db.violations.length;
+$('citRows').innerHTML=db.citizens.map((x,i)=>`<tr><td>${esc(x.name)}</td><td>${esc(x.id)}</td><td>${esc(x.phone)}</td><td><button class="ghost" onclick="edit('citizens',${i})">تعديل</button> <button class="ghost" onclick="del('citizens',${i})">حذف</button></td></tr>`).join('')||'<tr><td colspan="4" class="empty">لا توجد سجلات حالياً</td></tr>';
+$('solRows').innerHTML=db.soldiers.map((x,i)=>`<tr><td>${esc(x.name)}</td><td>${esc(x.number)}</td><td><span class="pill">${esc(x.rank)}</span></td><td><button class="ghost" onclick="edit('soldiers',${i})">تعديل</button> <button class="ghost" onclick="del('soldiers',${i})">حذف</button></td></tr>`).join('')||'<tr><td colspan="4" class="empty">لا توجد سجلات حالياً</td></tr>';
+$('vioRows').innerHTML=db.violations.map((x,i)=>`<tr><td>${esc(x.citizen)}</td><td>${esc(x.kind)}</td><td>${esc(x.amount)}</td><td>${esc(x.date)}</td><td><button class="ghost" onclick="del('violations',${i})">حذف</button></td></tr>`).join('')||'<tr><td colspan="5" class="empty">لا توجد مخالفات مسجلة</td></tr>';
+$('rankRows').innerHTML=db.ranks.map((r,i)=>`<tr><td>${esc(r)}</td><td><button class="ghost" onclick="removeRank(${i})">حذف</button></td></tr>`).join('')}
+function addRank(){let v=$('rankInput').value.trim();if(v&&!db.ranks.includes(v)){db.ranks.push(v);$('rankInput').value='';persist()}}
+function removeRank(i){if(confirm('حذف الرتبة من القائمة؟')){db.ranks.splice(i,1);persist()}}
+[['citSearch','citRows','citizens',['name','id','phone']],['solSearch','solRows','soldiers',['name','number','rank']],['vioSearch','vioRows','violations',['citizen','kind']]].forEach(([input,body,type,keys])=>$(input).addEventListener('input',e=>{let q=e.target.value.toLowerCase();Array.from($(body).rows).forEach((r,i)=>{let item=db[type][i];if(item)r.style.display=keys.some(k=>String(item[k]).toLowerCase().includes(q))?'':'none'})}));
+render();
+</script></body></html>
